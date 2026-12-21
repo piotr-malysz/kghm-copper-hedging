@@ -1,4 +1,4 @@
-"""Command line: cuhedge data | tax-table | figures | run --sample research|holdout [--force] [--reason TEXT]."""
+"""Command line: cuhedge data | tax-table | figures | validate | run --sample research|holdout [--force] [--reason TEXT]."""
 
 from __future__ import annotations
 
@@ -10,8 +10,24 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import analysis, data, figures, guard, tax
-from .config import CIT, FIGURES, HOLDOUT, INPUTS, RESEARCH, RESULTS, SEED
+from . import book as kbook
+from . import data, figures, guard, tax, worth
+from .config import (
+    CIT,
+    FIGURES,
+    HEDGED_SHARE,
+    HOLDOUT_STARTS,
+    OWN_OUTPUT_T,
+    RESEARCH,
+    RESEARCH_STARTS,
+    RESULTS,
+    SEED,
+    STRATEGIES,
+    TAX_GRID_PRICES,
+    TAX_LAW_MAIN,
+    WORTH_WEIGHT,
+    WORTH_WEIGHTS_CHECK,
+)
 
 
 def _write(df: pd.DataFrame, path: Path) -> None:
@@ -69,31 +85,83 @@ def _jsonable(x):
     return x
 
 
+def _evaluate(panel, pool, starts, seed, *, share, tax_law, n_paths):
+    rng = np.random.default_rng(seed)
+    rows = []
+    for st in starts:
+        rows += worth.evaluate(panel, pool, st, rng, names=STRATEGIES, share=share, n_paths=n_paths, tax_law=tax_law,
+                               weight=WORTH_WEIGHT)
+    return pd.DataFrame(rows)
+
+
+def _pattern_check(research: pd.DataFrame, now: pd.DataFrame) -> pd.DataFrame:
+    """Do the gaps between the two sides of each condition keep their research sign?"""
+    m = research.merge(now, on=["strategy", "condition", "comparison"], suffixes=("_research", "_holdout"))
+    m["gain_gap_same_sign"] = np.sign(m["gain_gap_pp_research"]) == np.sign(m["gain_gap_pp_holdout"])
+    m["net_gap_same_sign"] = np.sign(m["net_gap_pp_research"]) == np.sign(m["net_gap_pp_holdout"])
+    return m
+
+
 def cmd_run(args) -> None:
-    sample = {"research": RESEARCH, "holdout": HOLDOUT}[args.sample]
+    research = args.sample == "research"
     guard.require_unscored(args.sample, force=args.force)
-    rng = np.random.default_rng(SEED + (0 if args.sample == "research" else 1))
     panel = data.monthly_panel()
+    pool = np.log(panel.loc[pd.Period(RESEARCH[0], "M"):pd.Period(RESEARCH[1], "M"), ["copper_usd", "usdpln"]]).diff()
+    pool = pool.dropna().to_numpy()
+    pool = pool - pool.mean(axis=0)  # risk only: the drift of the past is not protection
+    span = RESEARCH_STARTS if research else HOLDOUT_STARTS
+    starts = worth.starts(*span)
     out = RESULTS / args.sample
-    res = {"sample": list(sample), "cit": CIT}
-    res["H1"] = analysis.h1(panel, sample, args.n_boot, rng)
-    pool = analysis.log_changes(panel, sample).to_numpy()
-    starts = analysis.quarterly_starts(sample, panel)
-    h2_rows, res["H2"] = analysis.h2(panel, pool, starts, rng, CIT, args.n_paths)
-    h3_rows, res["H3"] = analysis.h3(panel, pool, starts, rng, CIT, args.n_paths)
-    _write(h2_rows, out / "h2_starts.csv")
-    _write(h3_rows, out / "h3_starts.csv")
-    positions = INPUTS / "kghm_positions.csv"
-    have_positions = positions.exists() and len(data.load_positions(positions)) > 0
-    res["H4"] = {"status": "pending: inputs/kghm_positions.csv has no rows"} if not have_positions else \
-        {"status": "positions present; H4 is computed in the next version"}
-    pvals = {k: res[k].get("p_one_sided", float("nan")) for k in ("H1", "H2", "H3")}
-    res["holm"] = analysis.holm(pvals)
-    res["holm_note"] = "over the tests available; final Holm includes H4"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "summary.json").write_text(json.dumps(_jsonable(res), indent=2))
+    seed = SEED + (0 if research else 1)
+    df = _evaluate(panel, pool, starts, seed, share=HEDGED_SHARE, tax_law=TAX_LAW_MAIN, n_paths=args.n_paths)
+    if research:
+        st = df.drop_duplicates("start")
+        cuts = {"trend": 0.0, "level": 0.0, "volatility": float(st["volatility"].median())}
+        (out / "cuts.json").write_text(json.dumps(cuts, indent=2))
+    else:
+        cuts = json.loads((RESULTS / "research" / "cuts.json").read_text())
+    df = worth.split(df, cuts)
+    rng = np.random.default_rng(seed + 7)
+    summ = worth.summarise(df, rng)
+    _write(df.drop(columns=["price_pln"]), out / "starts.csv")  # no price levels: only statistics are published
+    _write(summ.round(3), out / "worth_it.csv")
+    checks = []
+    for label, kw in [("share 25%", dict(share=0.25, tax_law=TAX_LAW_MAIN)),
+                      ("share 75%", dict(share=0.75, tax_law=TAX_LAW_MAIN)),
+                      ("tax law in force", dict(share=HEDGED_SHARE, tax_law=None))]:
+        d = worth.split(_evaluate(panel, pool, starts, seed, n_paths=args.n_paths, **kw), cuts)
+        checks.append(worth.summarise(d, rng).assign(check=label))
+    for w in WORTH_WEIGHTS_CHECK:
+        d = df.assign(net_pct=df["gain_pct"] + w * df["tail_pct"])
+        checks.append(worth.summarise(d, rng).assign(check=f"weight {w}"))
+    _write(pd.concat(checks).round(3), out / "worth_it_checks.csv")
+    pat = worth.patterns(summ)
+    _write(pat.round(3), out / "patterns.csv")
+    if not research:
+        _write(_pattern_check(pd.read_csv(RESULTS / "research" / "patterns.csv"), pat).round(3),
+               out / "patterns_check.csv")
+    if research:
+        last = panel.index[-1]
+        sigma = float(np.median([worth.pricing_vol(panel, st) for st in starts]))
+        grid = worth.tax_grid(pool, float(panel.loc[last, "usdpln"]), sigma, np.random.default_rng(seed + 11),
+                              prices=TAX_GRID_PRICES, names=STRATEGIES, share=HEDGED_SHARE, n_paths=4 * args.n_paths,
+                              tax_law=TAX_LAW_MAIN, start=last + 1)
+        _write(grid.round(3), out / "tax_grid.csv")
+    pos = data.load_positions()
+    s = kbook.settled(pos, panel)
+    lo, hi = (2008, 2017) if research else (2018, 2026)
+    s = s[s["month"].map(lambda m: lo <= m.year <= hi)]
+    _write(kbook.by_year(s, panel, OWN_OUTPUT_T), out / "kghm_book_by_year.csv")
+    s_entry = kbook.by_entry_condition(pos, s, panel, cuts)
+    _write(s_entry, out / "kghm_book_by_entry_condition.csv")
+    if research:
+        figures.figure2(summ, FIGURES / "fig2_conditions.png")
+        figures.figure3(grid, FIGURES / "fig3_tax_grid.png")
+    else:
+        figures.figure2(summ, FIGURES / "fig4_conditions_holdout.png", period="2018-2025")
     guard.mark_scored(args.sample, note=args.reason or "")
-    print(json.dumps(_jsonable(res), indent=2))
+    print(summ[summ["condition"] == "all"].round(2).to_string(index=False))
 
 
 def cmd_validate(args) -> None:
@@ -124,11 +192,10 @@ def main(argv=None) -> None:
     sub.add_parser("figures", help="Figure 1 and its data").set_defaults(func=cmd_figures)
     sub.add_parser("validate", help="check the tax model and the positions file against KGHM's figures").set_defaults(
         func=cmd_validate)
-    r = sub.add_parser("run", help="H1-H3 on a sample")
+    r = sub.add_parser("run", help="is hedging worth it, and when: research sample, or the holdout once")
     r.add_argument("--sample", choices=["research", "holdout"], required=True)
     r.add_argument("--force", action="store_true")
     r.add_argument("--reason", default="")
-    r.add_argument("--n-boot", type=int, default=2000)
     r.add_argument("--n-paths", type=int, default=2000)
     r.set_defaults(func=cmd_run)
     args = p.parse_args(argv)

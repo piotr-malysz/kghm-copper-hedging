@@ -1,14 +1,98 @@
-# How much should a copper miner hedge when the state taxes the price?
+# Is hedging copper worth it for KGHM, and in which market conditions?
 
 **Question.** KGHM sells copper in dollars, pays costs in złoty and pays Poland's extraction tax on every tonne it
-mines. The tax is charged on the market price, rises faster than the price up to a cap, and ignores what the
-company's hedges pay. How does that change the share of output the company should hedge, and with which
-instruments: forwards, puts, collars or seagulls?
+mines. Hedging lifts the bad years' cash flow but costs something on average. When is that trade worth making, with
+which instrument, and how does the tax change the answer?
 
-**What the tax does.** Below the cap the tax takes most of a price rise; above it only corporate income tax (19%)
-applies. Because hedge payoffs enter only the income-tax base, the forward ratio that removes the after-tax price
-sensitivity of own output is (1 − 0.19 − T′(p)) / (1 − 0.19), where T′ is the tax's marginal rate. That is the
-factor in Frestad (2010), extended from a flat profit tax to a progressive price tax.
+**How it is answered.** Every month from January 2005, KGHM hedges half of the next 12 months' own output with one
+of five structures, priced from what was known that day. Two numbers are kept for each start, in per cent of
+revenue at the start price:
+
+- what the hedge did to after-tax cash flow on the prices that followed (its realised gain or cost);
+- how much it lifted the 5th percentile of 12-month after-tax cash flow on simulated paths (its protection).
+
+A hedge is counted as worth it when the protection is larger than the cost, that is when the price of protection
+(cost per złoty of better worst case) is below 1. The starts are grouped by the market at the time (trend, price
+against its three-year average, volatility). The tax acts through the price level, so the same hedges are also
+simulated from a range of złoty prices under today's law. KGHM's own book, transcribed from its reports, shows what
+the company's hedging actually did.
+
+## Results
+
+**Answer.** In both periods hedging half of next year's output bought more protection than it cost, with every
+structure. Puts and put spreads gave the cheapest protection. Forwards, collars and seagulls placed in turbulent
+markets cost less than those placed in calm ones. Timing on the price's own trend or level did not survive the check. Under the tax, a
+forward should cover less near the cap.
+
+### Research starts, January 2005 to January 2017
+
+| hedge on half of own output | realised gain | protection | price of protection | net, 90% interval |
+|---|---|---|---|---|
+| forward | −1.65% | 6.27% | 0.26 | 4.62% (1.89; 8.14) |
+| put at 90% | +0.18% | 3.40% | −0.05 | 3.59% (2.21; 5.01) |
+| zero-cost collar | −1.26% | 4.55% | 0.28 | 3.30% (1.37; 5.71) |
+| seagull, as KGHM uses | −1.38% | 3.03% | 0.45 | 1.65% (0.09; 3.46) |
+| put spread 75/90 | −0.09% | 2.14% | 0.04 | 2.04% (1.36; 2.70) |
+
+Per cent of revenue at the start price; the interval is a block bootstrap over the overlapping starts.
+
+- Hedging was worth it on average with every structure. Puts and put spreads came nearly free, because the
+  premium was won back in the falls. Forwards and collars cost about a quarter of the protection they gave. The
+  seagull KGHM uses cost the most per unit of protection: the sold put gives up cover in the deepest falls.
+- It mattered when the hedge was placed. After a 12-month fall, with the price below its three-year average, or
+  in a turbulent market, hedges cost little or paid. After a rise, above the average, or in a calm market, they cost
+  several times more. For a forward the price of protection was 0.43 after a rise against 0.11 after a fall, 0.45
+  above the average against 0.00 below it, and 0.39 in a calm market against 0.14 in a turbulent one. A seagull
+  placed in a calm market cost 0.70 of its protection, and its interval reaches below zero.
+- The tax: under today's coefficient (0.85) a forward protects least between PLN 40,000 and 50,000/t, just below the
+  cap. There the forward share that lifts the bad years most falls to about 30% of own output, against 60% at
+  PLN 20,000/t and 75% at PLN 70,000/t. Near the cap a large hedge over-hedges, because the tax already absorbs most
+  of a price fall.
+- KGHM's own copper hedges from 2008 to 2017 netted PLN 139 million before income tax: +758 million in years when
+  the złoty price fell, −619 million in years it rose. That includes PLN 1.47 billion of premiums. The premiums of
+  puts bought in 2007 and early 2008 (settled in 2008 and the first half of 2009) are not disclosed, so those two
+  years look better than they were. Hedges added after a price fall earned USD 179/t; those added after a rise
+  lost USD 138/t.
+
+![Realised gain by market condition](figures/fig2_conditions.png)
+
+### Check on starts from January 2018 to November 2025, run once
+
+Everything was fixed from the research run (the volatility median, the bootstrap sample, the patterns to check).
+
+| hedge on half of own output | price of protection 2005-2017 | 2018-2025 | net 2018-2025, 90% interval |
+|---|---|---|---|
+| forward | 0.26 | 0.44 | 2.62% (0.30; 4.93) |
+| put at 90% | −0.05 | 0.06 | 3.49% (3.13; 3.83) |
+| zero-cost collar | 0.28 | 0.31 | 2.86% (1.47; 4.23) |
+| seagull, as KGHM uses | 0.45 | 0.42 | 1.72% (0.31; 3.07) |
+| put spread 75/90 | 0.04 | 0.08 | 2.30% (2.02; 2.64) |
+
+- Hedging stayed worth it with every structure, and puts and put spreads stayed the cheapest protection.
+- Volatility held: for all five structures the net benefit split the same way as in 2005-2017. Forwards, collars
+  and seagulls placed in turbulent markets cost well under half as much per unit of protection as those placed in
+  calm ones (forward 0.19 against 0.52, seagull 0.09 against 0.54). For puts and put spreads calm markets were the
+  better time in both periods.
+- Trend and level reversed: in 2018-2025, hedges placed after a rise or above the three-year average cost less,
+  not more. Timing hedges on the price's own path did not survive, in line with the evidence that selective
+  hedging on price views rarely pays.
+- KGHM's own copper hedges lost PLN 2.88 billion before income tax from 2018 to November 2026. That includes
+  2.00 billion in 2021, when the złoty price rose 50% through sold calls at USD 6,600-7,500/t, and 0.56 billion in
+  2026. Hedges added after a rise lost USD 717/t, after a fall USD 211/t; added in calm markets USD 856/t, in
+  turbulent ones USD 167/t. In 2021 the copper book's settlements before premiums (−PLN 1,656 million) were close
+  to KGHM's reported revenue adjustment for all its hedges (−PLN 1,651 million).
+
+![Realised gain by market condition, holdout](figures/fig4_conditions_holdout.png)
+
+![Protection and best forward share against the zloty price](figures/fig3_tax_grid.png)
+
+Not investment advice and not a recommendation to the company.
+
+## What the tax does
+
+Below the cap the tax takes most of a price rise; above it only corporate income tax (19%) applies. Hedge payoffs
+enter only the income-tax base, so the forward share that leaves after-tax cash flow flat is
+(1 − 0.19 − T′(p)) / (1 − 0.19), where T′ is the tax's marginal rate (Frestad 2010, extended to a price tax).
 
 | price, PLN/t | marginal tax 2026 | kept after both taxes | forward ratio that neutralises it |
 |---|---|---|---|
@@ -20,31 +104,15 @@ factor in Frestad (2010), extended from a flat profit tax to a progressive price
 
 ![Share of a price rise kept](figures/fig1_kept_share.png)
 
-**Status.** KGHM's copper hedges are transcribed into `inputs/kghm_positions.csv`: 809 structures (2,013 option
-legs) from 78 reports, every quarter-end from Q1 2008 to Q3 2026 plus the year-ends 2005-2007. The tax model rebuilds
-the copper part of KGHM's extraction tax within 5.2% in each of the six years the company reports it separately
-(2013, 2015-2017, 2024, 2025). The copper hedge result cannot be checked, because KGHM reports one revenue adjustment
-for copper, silver and the dollar together. The four tests below have not been run yet.
+## Checks of the model and the data
 
-| test | question | rule |
-|---|---|---|
-| H1 | Does the złoty copper price vary less than the dollar price (natural currency hedge)? | bootstrap 95% interval of the variance ratio below 1 |
-| H2 | Does the tax lower the forward ratio that maximises the 5th percentile of annual cash flow by at least 10 pp? | lower bound of the 95% interval ≥ 10 pp |
-| H3 | Between PLN 40,000/t and the cap, does a put spread beat a zero-cost collar at the same expected cost? | 95% interval of the gain above 0 |
-| H4 | Did KGHM add hedges after price rises or after falls? | Newey-West regression, two-sided |
+- The model rebuilds the copper part of KGHM's extraction tax within 5.2% in each of the six years the company
+  reports it separately (2013, 2015-2017, 2024, 2025).
+- `inputs/kghm_positions.csv` holds KGHM's copper hedges: 809 structures (2,013 option legs) from 78 reports. It
+  covers every quarter-end from Q1 2008 to Q3 2026 and the year-ends 2005-2007. The hedge result for copper alone
+  cannot be checked: KGHM reports one revenue adjustment for copper, silver and the dollar.
 
-Holm correction across the four tests; research sample 2002-2017, holdout 2018-2026 scored once. Not investment
-advice and not a recommendation to the company.
-
-## How it is done
-
-- Cash flow: monthly own output times the złoty price, less unit cost, corporate income tax on that plus the hedge
-  payoff, less the extraction tax on the previous month's average price.
-- Prices: stationary bootstrap of joint monthly changes of LME copper (USD) and USD/PLN; a VAR with α-stable
-  innovations after Bielak et al. (2021) as a check.
-- Instruments: monthly average-price options priced with Turnbull and Wakeman (1991) on the forward, with realised
-  volatility plus a premium of 0-20%. [DETAILS.md](DETAILS.md) has the formulas, the tax law year by year and
-  every choice.
+[DETAILS.md](DETAILS.md) has the formulas, the tax law year by year, every choice and the sources.
 
 ## Reproduce
 
@@ -53,9 +121,9 @@ pip install -r requirements-lock.txt && pip install -e . --no-deps
 python -m cuhedge data                       # World Bank and NBP into data/ (not committed), SHA-256 in a manifest
 python -m cuhedge tax-table                  # results/tax_table.csv
 python -m cuhedge figures                    # figures/fig1_kept_share.png and its data
-python -m cuhedge validate                   # tax and settled hedges against KGHM's figures, results/validation_*.csv
-python -m cuhedge run --sample research      # H1-H3
-python -m cuhedge run --sample holdout       # scored once; a second run needs --force
+python -m cuhedge validate                   # tax and settled hedges against KGHM's figures
+python -m cuhedge run --sample research      # results/research/, figures 2 and 3
+python -m cuhedge run --sample holdout       # 2018-2025 starts, once (run 21 Dec 2026); again needs --force
 pytest -q
 ```
 

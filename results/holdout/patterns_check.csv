@@ -1,0 +1,16 @@
+strategy,condition,comparison,gain_gap_pp_research,net_gap_pp_research,gain_gap_pp_holdout,net_gap_pp_holdout,gain_gap_same_sign,net_gap_same_sign
+S1,level,above its 36-month average minus below its 36-month average,-2.841,-2.839,4.001,3.661,False,False
+S1,trend,price rose over 12 months minus price fell over 12 months,-1.981,-2.015,1.199,0.734,False,False
+S1,volatility,turbulent: above it minus calm: 12-month volatility below the research median,1.538,1.563,1.735,1.1,True,True
+S2,level,above its 36-month average minus below its 36-month average,-1.827,-2.268,0.332,0.224,False,False
+S2,trend,price rose over 12 months minus price fell over 12 months,-1.13,-1.508,0.432,0.359,False,False
+S2,volatility,turbulent: above it minus calm: 12-month volatility below the research median,0.653,-0.26,-0.396,-0.593,False,True
+S3,level,above its 36-month average minus below its 36-month average,-1.57,-1.557,1.702,1.616,False,False
+S3,trend,price rose over 12 months minus price fell over 12 months,-1.219,-1.218,0.359,0.242,False,False
+S3,volatility,turbulent: above it minus calm: 12-month volatility below the research median,2.104,2.128,1.341,1.28,True,True
+S4,level,above its 36-month average minus below its 36-month average,-1.166,-1.138,1.654,1.593,False,False
+S4,trend,price rose over 12 months minus price fell over 12 months,-0.673,-0.639,0.343,0.302,False,False
+S4,volatility,turbulent: above it minus calm: 12-month volatility below the research median,1.505,1.506,1.348,1.392,True,True
+S5,level,above its 36-month average minus below its 36-month average,-0.968,-1.28,0.334,0.253,False,False
+S5,trend,price rose over 12 months minus price fell over 12 months,-0.301,-0.52,0.423,0.425,False,False
+S5,volatility,turbulent: above it minus calm: 12-month volatility below the research median,-0.211,-0.835,-0.367,-0.461,True,True

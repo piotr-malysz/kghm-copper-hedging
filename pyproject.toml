@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cuhedge"
 version = "0.1.0"
-description = "Hedging a copper producer under a price-based extraction tax: the KGHM case"
+description = "Is hedging copper worth it for KGHM, and in which market conditions? A producer under a price-based extraction tax"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "piotr-malysz"}]

@@ -1,0 +1,31 @@
+condition,strategy,side,gain_pct
+trend,S1,after a 12-month fall,-2.745
+trend,S1,after a 12-month rise,-1.547
+trend,S2,after a 12-month fall,-0.485
+trend,S2,after a 12-month rise,-0.053
+trend,S3,after a 12-month fall,-1.512
+trend,S3,after a 12-month rise,-1.153
+trend,S4,after a 12-month fall,-1.452
+trend,S4,after a 12-month rise,-1.109
+trend,S5,after a 12-month fall,-0.442
+trend,S5,after a 12-month rise,-0.019
+level,S1,price below its 3-year average,-4.675
+level,S1,price above it,-0.674
+level,S2,price below its 3-year average,-0.456
+level,S2,price above it,-0.125
+level,S3,price below its 3-year average,-2.418
+level,S3,price above it,-0.717
+level,S4,price below its 3-year average,-2.337
+level,S4,price above it,-0.683
+level,S5,price below its 3-year average,-0.419
+level,S5,price above it,-0.085
+volatility,S1,calm market,-2.521
+volatility,S1,turbulent market,-0.785
+volatility,S2,calm market,-0.136
+volatility,S2,turbulent market,-0.531
+volatility,S3,calm market,-1.661
+volatility,S3,turbulent market,-0.32
+volatility,S4,calm market,-1.612
+volatility,S4,turbulent market,-0.264
+volatility,S5,calm market,-0.104
+volatility,S5,turbulent market,-0.472
