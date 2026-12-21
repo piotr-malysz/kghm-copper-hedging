@@ -24,11 +24,13 @@ def month_dates(start: pd.Period, horizon: int) -> list[date]:
 def annual_cash_flow(cu_usd: np.ndarray, fx: np.ndarray, start: pd.Period, last_price_pln: float, *,
                      hedge_usd_per_t: np.ndarray | None = None, hedged_share: float = 0.0, cit: float = CIT,
                      output_t: float = OWN_OUTPUT_T, unit_cost: float = UNIT_COST_PLN_T, with_tax: bool = True,
-                     coef_override: float | None = None) -> np.ndarray:
+                     tax_override: tuple[float, float] | None = None) -> np.ndarray:
     """Sum over the horizon of monthly after-tax cash flow, one value per path (PLN).
 
     cu_usd, fx: arrays (paths x months) of monthly averages. hedge_usd_per_t: payoff per hedged tonne in USD for
     each path and month (net of premium); hedged_share: share of monthly own output hedged.
+    tax_override: (coefficient, low-formula multiplier) applied in every month instead of the law in force, e.g. today's
+    law as if it had always applied.
     """
     n, h = cu_usd.shape
     q = output_t / 12.0
@@ -39,9 +41,7 @@ def annual_cash_flow(cu_usd: np.ndarray, fx: np.ndarray, start: pd.Period, last_
         cf = cf + (1 - cit) * hedged_share * q * hedge_usd_per_t * fx
     if with_tax:
         for m, d in enumerate(month_dates(start, h)):
-            c, lo = tax.coefficient(d)
-            if coef_override is not None and c > 0:
-                c = coef_override
+            c, lo = tax_override if tax_override is not None else tax.coefficient(d)
             cf[:, m] -= q * tax.rate(prev[:, m], c, lo)
     return cf.sum(axis=1)
 

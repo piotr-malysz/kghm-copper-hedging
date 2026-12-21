@@ -1,0 +1,31 @@
+condition,strategy,side,gain_pct
+trend,S1,after a 12-month fall,-0.7076397793320154
+trend,S1,after a 12-month rise,-2.6888401124445536
+trend,S2,after a 12-month fall,0.72265377664369
+trend,S2,after a 12-month rise,-0.4077062314152072
+trend,S3,after a 12-month fall,-0.6765258507870547
+trend,S3,after a 12-month rise,-1.8953821610754609
+trend,S4,after a 12-month fall,-1.0568012256776702
+trend,S4,after a 12-month rise,-1.7301106180111616
+trend,S5,after a 12-month fall,0.050930339193213506
+trend,S5,after a 12-month rise,-0.2502453641709279
+level,S1,price below its 3-year average,0.014995211196884028
+level,S1,price above it,-2.826003572467299
+level,S2,price below its 3-year average,1.2558048311532644
+level,S2,price above it,-0.5712745036697026
+level,S3,price below its 3-year average,-0.336182032160569
+level,S3,price above it,-1.9061930805222216
+level,S4,price below its 3-year average,-0.6936927021586701
+level,S4,price above it,-1.8596819254676806
+level,S5,price below its 3-year average,0.4751624360873606
+level,S5,price above it,-0.4930114178158992
+volatility,S1,calm market,-2.414077688574689
+volatility,S1,turbulent market,-0.8761516628049321
+volatility,S2,calm market,-0.13936651460118735
+volatility,S2,turbulent market,0.5133848975438587
+volatility,S3,calm market,-2.301413560568286
+volatility,S3,turbulent market,-0.19714088684080655
+volatility,S4,calm market,-2.124349684122033
+volatility,S4,turbulent market,-0.619680539630065
+volatility,S5,calm market,0.012433876447716423
+volatility,S5,turbulent market,-0.19866524069157082
