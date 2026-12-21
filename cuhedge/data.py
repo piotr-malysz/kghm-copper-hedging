@@ -25,8 +25,9 @@ NBP_FIRST = date(2002, 1, 2)
 MANIFEST = DATA / "manifest.json"
 USER_AGENT = "cuhedge research code (github.com/piotr-malysz)"
 
-POSITION_COLUMNS = ["report", "as_of", "settle_from", "settle_to", "underlying", "structure", "leg", "side",
-                    "strike", "volume", "unit", "source"]
+POSITION_COLUMNS = ["report", "as_of", "structure_id", "settle_from", "settle_to", "underlying", "structure", "leg",
+                    "side", "strike", "volume", "unit", "premium", "source", "note"]
+REPORTED_COLUMNS = ["year", "period", "item", "value", "unit", "source"]
 
 
 def _get(url: str, tries: int = 4) -> bytes:
@@ -109,16 +110,33 @@ def monthly_panel(refresh: bool = False) -> pd.DataFrame:
 
 
 def load_positions(path: Path = INPUTS / "kghm_positions.csv") -> pd.DataFrame:
-    """Hand-collected hedge positions, one row per option leg or forward, as disclosed in KGHM's reports."""
-    df = pd.read_csv(path, comment="#")
+    """Hand-collected hedge positions, one row per option leg or forward, as disclosed in KGHM's reports.
+
+    A report with no open copper hedge has one row with structure 'none' and volume 0.
+    """
+    df = pd.read_csv(path, comment="#", keep_default_na=False, na_values={"strike": [""], "premium": [""], "volume": [""]})
     missing = [c for c in POSITION_COLUMNS if c not in df.columns]
     if missing:
         raise ValueError(f"positions file lacks columns {missing}")
-    for c in ("as_of", "settle_from", "settle_to"):
-        df[c] = pd.to_datetime(df[c])
-    bad = df[~df["leg"].isin(["put", "call", "forward"]) | ~df["side"].isin(["bought", "sold"])]
+    df["as_of"] = pd.to_datetime(df["as_of"])
+    for c in ("settle_from", "settle_to"):
+        df[c] = pd.to_datetime(df[c].replace("", None), format="%Y-%m")
+    live = df["structure"] != "none"
+    bad = df[live & (~df["leg"].isin(["put", "call", "forward", "option"]) | ~df["side"].isin(["bought", "sold"]))]
     if len(bad):
         raise ValueError(f"unknown leg or side in rows {list(bad.index)}")
-    if (df["settle_to"] < df["settle_from"]).any():
+    if (df.loc[live, "settle_to"] < df.loc[live, "settle_from"]).any():
         raise ValueError("settle_to before settle_from")
+    if (df.loc[live, "settle_from"] <= df.loc[live, "as_of"] - pd.offsets.MonthBegin(1)).any():
+        raise ValueError("a position settles before its report date")
+    return df
+
+
+def load_reported(path: Path = INPUTS / "kghm_reported.csv") -> pd.DataFrame:
+    """Figures from KGHM's reports used to validate the model: copper tax, own output, sales, settled hedge share."""
+    df = pd.read_csv(path, comment="#", keep_default_na=False)
+    missing = [c for c in REPORTED_COLUMNS if c not in df.columns]
+    if missing:
+        raise ValueError(f"reported-figures file lacks columns {missing}")
+    df["value"] = df["value"].astype(float)
     return df

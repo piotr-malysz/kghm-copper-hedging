@@ -212,11 +212,15 @@ def test_parse_world_bank_and_nbp():
 def test_positions_schema(tmp_path):
     f = tmp_path / "p.csv"
     cols = ",".join(data.POSITION_COLUMNS)
-    f.write_text(cols + "\nQ1 2026,2026-03-31,2026-04-01,2026-06-30,copper,collar,put,bought,9500,6000,t,note 4.7\n")
+    good = "Q1 2026,2026-03-31,Q1-01,2026-04,2026-06,copper,collar,put,bought,9500,6000,t,-120,report,\n"
+    f.write_text(cols + "\n" + good)
     assert len(data.load_positions(f)) == 1
-    f.write_text(cols + "\nQ1 2026,2026-03-31,2026-04-01,2026-06-30,copper,collar,cap,bought,9500,6000,t,x\n")
+    f.write_text(cols + "\n" + good.replace(",put,", ",cap,"))
     with pytest.raises(ValueError):
         data.load_positions(f)
+    f.write_text(cols + "\n" + good.replace("2026-04,2026-06", "2026-01,2026-06"))
+    with pytest.raises(ValueError):
+        data.load_positions(f)  # settles before the report date
 
 
 def test_score_once(tmp_path):

@@ -96,6 +96,23 @@ def cmd_run(args) -> None:
     print(json.dumps(_jsonable(res), indent=2))
 
 
+def cmd_validate(args) -> None:
+    from . import validate
+    panel = data.monthly_panel()
+    reported = data.load_reported()
+    positions = data.load_positions()
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    t = validate.copper_tax_check(panel, reported)
+    h = validate.settled_share_check(positions, reported)
+    t.to_csv(RESULTS / "validation_tax.csv", index=False)
+    h.to_csv(RESULTS / "validation_hedges.csv", index=False)
+    print("Copper extraction tax, model against KGHM's statements:")
+    print(t.to_string(index=False))
+    print("\nSettled copper hedges, quarter-end snapshots against KGHM's share of sales:")
+    print(h.to_string(index=False))
+    print(f"\ntax within 10% in every year: {bool(t['within_10pct'].all())}")
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(prog="cuhedge")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -105,6 +122,8 @@ def main(argv=None) -> None:
     sub.add_parser("tax-table", help="extraction tax and the share kept at a few prices").set_defaults(
         func=cmd_tax_table)
     sub.add_parser("figures", help="Figure 1 and its data").set_defaults(func=cmd_figures)
+    sub.add_parser("validate", help="check the tax model and the positions file against KGHM's figures").set_defaults(
+        func=cmd_validate)
     r = sub.add_parser("run", help="H1-H3 on a sample")
     r.add_argument("--sample", choices=["research", "holdout"], required=True)
     r.add_argument("--force", action="store_true")
