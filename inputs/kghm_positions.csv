@@ -1,0 +1,3 @@
+# KGHM hedge positions, one row per leg, transcribed from the notes on derivatives in the quarterly and annual reports.
+# Schema in DETAILS.md. Rows are added report by report; the analysis of H4 and the effective hedge ratio reads this file.
+report,as_of,settle_from,settle_to,underlying,structure,leg,side,strike,volume,unit,source
