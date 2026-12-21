@@ -77,7 +77,7 @@ model, as in the delta-adjusted hedge ratios of studies of gold miners (Tufano 1
 | H3 | Between PLN 40,000/t and the cap, a put spread (S5) beats a zero-cost collar (S3) at the same expected cost | for collar ratios 10-50%, the best S5 5th percentile at no higher expected cost minus the collar's, averaged; mean over starts with Newey-West errors | lower end of the 95% interval > 0 |
 | H4 | KGHM's quarterly additions to hedges depend on the 12-month złoty price return | regression with Newey-West errors (4 lags), two-sided; value of the programme (S7) against a ladder (S6) with the same mean ratio | p < 0.05 after Holm |
 
-Holm's correction runs over the four one-sided p-values. The research sample is 2002-2017 (returns and quarterly
+H4 starts in Q1 2008, the first quarter whose report gives the open positions. Holm's correction runs over the four one-sided p-values. The research sample is 2002-2017 (returns and quarterly
 starts from July 2012, the first full year of the tax), the holdout 2018 - November 2026, scored once
 (`results/.scored_holdout`). Power is checked before the holdout on data with planted effects.
 
@@ -89,8 +89,18 @@ ratios in H3, the 10% volatility premium, zero basis, mean block 6 and the 36-mo
 
 ## Checks
 
-- Validation before any comparison: rebuild the tax paid and the hedge revenue adjustment from the data and the
-  positions file; the error must stay within 10% in every year.
+- Validation before any comparison (`python -m cuhedge validate`):
+  - Copper extraction tax: the statutory rate on the previous month's average price times own copper in
+    concentrate (quarterly output spread over its months), against the copper line of KGHM's tax note. The error
+    must stay within 10% in every year with a published split. Result: 2013 +2.1%, 2015 +3.0%, 2016 -5.2%,
+    2017 +0.3%, 2024 -2.0%, 2025 -4.2% (`results/validation_tax.csv`). For 2014 own output and for 2018-2023 the
+    copper part of the tax is not in the reports read, so those years are not checked.
+  - Hedge result: not checkable. KGHM reports the revenue adjustment from hedges as one figure for copper, silver
+    and the dollar.
+  - Settled hedges, in its place: the tonnes settled in a year, read month by month from the last report before the
+    month, against KGHM's "approx. N% of copper sales" (`results/validation_hedges.csv`). The snapshots give 73-94%
+    of the stated volume (2014-2025), always below: hedges opened and settled within one quarter appear in no
+    quarter-end report. This bounds what the positions file can show and is reported, not used as a pass mark.
 - VAR(1) with α-stable innovations instead of the bootstrap.
 - Volatility premium 0%, 10%, 20%; basis ±2%.
 - Corporate income tax 22% (the 2027 rise for the largest firms was vetoed on 27 November 2026).
@@ -99,22 +109,46 @@ ratios in H3, the 10% volatility premium, zero basis, mean block 6 and the 36-mo
 
 ## KGHM positions file
 
-`inputs/kghm_positions.csv`, one row per leg as disclosed in the notes on derivatives of KGHM's quarterly and annual
-reports:
+`inputs/kghm_positions.csv`: KGHM's copper hedges of its own output (strategic risk management), one row per option
+leg, as open at each balance-sheet date. Coverage: every quarter-end from Q1 2008 to Q3 2026 and the year-ends
+2005-2007 (earlier quarterly reports do not list positions); 809 structures, 2,013 legs.
 
 | column | meaning |
 |---|---|
-| report | report the row comes from, e.g. `Q1 2026` |
-| as_of | balance-sheet date of the report |
-| settle_from, settle_to | settlement period of the tranche |
-| underlying | `copper`, `silver` or `usdpln` |
-| structure | `collar`, `seagull`, `put`, `put spread`, `forward` |
-| leg | `put`, `call` or `forward` |
-| side | `bought` or `sold` |
-| strike | USD/t (copper), USD/oz (silver) or PLN per USD |
-| volume | tonnes, ounces or USD for the period |
-| unit | `t`, `oz` or `USD` |
-| source | note and page |
+| report, as_of | report and its balance-sheet date, e.g. `Q1 2026`, `2026-03-31` |
+| structure_id | groups the legs of one structure |
+| settle_from, settle_to | first and last settlement month; the volume is spread evenly over the months |
+| underlying | `copper` |
+| structure | `seagull`, `collar`, `put`, `put spread`, `producer put`, `forward`, `synthetic put`, `call`, `unspecified`, `none` |
+| leg, side | `put`, `call`, `forward` or `option`; `bought` or `sold` |
+| strike | USD/t (forwards: the fixed price) |
+| volume | tonnes for the whole settlement period |
+| premium | weighted average premium of the structure, USD/t, negative when paid; on its first bought leg |
+| source | report and file on kghm.com |
+| note | anything read from elsewhere or corrected |
+
+How it was read. Tables were taken from the PDF text and page layout of the English reports, structure by structure,
+and every period and year block was checked against the totals KGHM prints under it; where the layout defeated the
+parser the table was typed by hand from the report. Between consecutive reports each hedge was followed month by
+month: every change is a new hedge, a settlement or a restructuring the report describes. A second reading of 40
+random structures found each one in its report.
+
+Points to know:
+- Only strategic hedges of own output. Short swaps that adjust the net trading position (QP adjustments) are left out.
+- 2005-2007: the annual tables give volume and price by maturity bucket only; settlement over the calendar year is
+  assumed. Q1-Q3 2008: volumes by period from the text, strikes from the neighbouring tables; 36 kt of options
+  bought in Q3 2008 for Q4 2008 have no disclosed strike (`unspecified`).
+- Q1-Q2 2016: only the summary table (average strike of the put programme, no premium).
+- Producer puts (2009-2012) had a deferred premium quoted as a percentage; the file converts it to USD/t
+  (strike × (1 − 1/(1 + pct))), which reproduces the "minimal effective hedging price" in the reports.
+- 2021: restructured seagulls with the bought put above the sold call, and bought calls that reopened upside
+  (`call`); these are as printed.
+- Q1 2025: one seagull is printed as 9 000 t; the block total, the same seagull's monthly volume in other quarters
+  and the next reports give 4 500 t, which the file uses (see `note`).
+- Q4 2015, Q4 2023 and Q1 2024: no open copper hedges (`none`, volume 0).
+
+`inputs/kghm_reported.csv` holds the figures used in the checks, each with its report: the copper part of the
+extraction tax, own copper in concentrate by quarter, copper sales and the share of sales hedged.
 
 ## References
 
