@@ -1,14 +1,13 @@
 import io
 import json
-import math
 from datetime import date
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from cuhedge import analysis, cashflow, data, guard, metrics, pricing, simulate, strategies, tax
-from cuhedge.config import CAP_PLN_T, CIT
+from cuhedge import book, cashflow, data, guard, metrics, pricing, simulate, strategies, tax, worth
+from cuhedge.config import CAP_PLN_T, CIT, OWN_OUTPUT_T
 
 
 # ---------------------------------------------------------------- tax
@@ -162,37 +161,50 @@ def test_metrics():
     assert s["funding_gap"] == pytest.approx(np.mean(cf1 < 30))
 
 
-# ---------------------------------------------------------------- analysis
-def test_variance_ratio_and_best_ratio():
-    rng = np.random.default_rng(3)
-    x = rng.normal(0, 0.05, 500)
-    d = pd.DataFrame({"copper_usd": x, "usdpln": -0.5 * x})
-    assert analysis.variance_ratio(d) == pytest.approx(0.25)
-    base = rng.normal(100, 10, 5_000)
-    term = -(base - 100)
-    h, _ = analysis.best_ratio(base, term)
-    assert h == pytest.approx(1.0)
-
-
-def test_holm_and_newey_west():
-    adj = analysis.holm({"a": 0.01, "b": 0.04, "c": 0.03})
-    assert adj == pytest.approx({"a": 0.03, "c": 0.06, "b": 0.06})
-    x = np.random.default_rng(0).normal(size=400)
-    assert analysis.newey_west_se(x, 0) == pytest.approx(np.std(x) / math.sqrt(400))
-
-
-def test_h2_smoke_on_synthetic_panel():
-    rng = np.random.default_rng(5)
-    idx = pd.period_range("2008-01", "2014-12", freq="M")
+# ---------------------------------------------------------------- worth it
+def _panel(seed=5, start="2001-01", end="2014-12"):
+    rng = np.random.default_rng(seed)
+    idx = pd.period_range(start, end, freq="M")
     cu = 7_000 * np.exp(np.cumsum(rng.normal(0, 0.06, len(idx))))
     fx = 3.2 * np.exp(np.cumsum(rng.normal(0, 0.03, len(idx))))
     panel = pd.DataFrame({"copper_usd": cu, "usdpln": fx}, index=idx)
     panel["copper_pln"] = panel.copper_usd * panel.usdpln
-    pool = analysis.log_changes(panel, ("2008-01", "2014-12")).to_numpy()
-    starts = analysis.quarterly_starts(("2008-01", "2014-12"), panel)[:3]
-    rows, res = analysis.h2(panel, pool, starts, rng, CIT, n_paths=200)
-    assert len(rows) == 3 and set(["h_tax", "h_no_tax", "gap_pp"]) <= set(rows.columns)
-    assert 0 <= res["p_one_sided"] <= 1
+    return panel
+
+
+def test_forward_gain_is_after_tax_payoff():
+    panel = _panel()
+    start = pd.Period("2010-01", "M")
+    pool = np.zeros((50, 2))
+    r = worth.evaluate(panel, pool, start, np.random.default_rng(0), names=["S1"], share=0.5, n_paths=20,
+                       tax_law=(0.85, 0.374), weight=1.0)[0]
+    months = pd.period_range(start, periods=12, freq="M")
+    f = panel.loc[start - 1, "copper_usd"]
+    pay = ((f - panel.loc[months, "copper_usd"]) * panel.loc[months, "usdpln"]).sum()
+    expected = (1 - CIT) * 0.5 * OWN_OUTPUT_T / 12 * pay / (OWN_OUTPUT_T * panel.loc[start - 1, "copper_pln"]) * 100
+    assert r["gain_pct"] == pytest.approx(expected)
+    assert r["tail_pct"] == pytest.approx(0.0, abs=1e-9)  # flat simulated paths: the forward pays nothing
+
+
+def test_state_uses_only_the_past():
+    panel = _panel()
+    s1 = worth.state(panel, pd.Period("2010-01", "M"))
+    p2 = panel.copy()
+    p2.loc[pd.Period("2010-01", "M"):, "copper_pln"] *= 3
+    assert worth.state(p2, pd.Period("2010-01", "M")) == s1
+
+
+def test_block_interval_covers_mean():
+    x = np.random.default_rng(1).normal(2.0, 1.0, 120)
+    lo, hi = worth.block_interval(x, np.random.default_rng(2))
+    assert lo < x.mean() < hi
+
+
+def test_book_payoffs():
+    assert book._leg_payoff("put", "bought", 6000, 5000) == 1000
+    assert book._leg_payoff("call", "sold", 8000, 9000) == -1000
+    assert book._leg_payoff("forward", "sold", 6000, 5500) == 500
+    assert book._leg_payoff("option", "bought", float("nan"), 5000) == 0
 
 
 # ---------------------------------------------------------------- data and guard

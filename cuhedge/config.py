@@ -20,8 +20,10 @@ HOLDOUT = ("2018-01", "2026-11")
 SCORE_ONCE = {"holdout"}
 SEED = 20261221
 
-# Bielak et al. (2021): the crisis regime runs from March 2006 to the second half of 2012.
-BIELAK_REGIME = ("2006-03", "2012-09")
+# Hedge starts: the first needs 36 months of returns to price options; a start belongs to a sample only if its whole
+# 12-month window does, so starts from February to December 2017 are in neither.
+RESEARCH_STARTS = ("2005-01", "2017-01")
+HOLDOUT_STARTS = ("2018-01", "2025-11")
 
 # ---------------------------------------------------------------- extraction tax on copper
 # Act of 2 March 2012 (Dz.U. 2012 poz. 362), in force from 18 April 2012; consolidated text Dz.U. 2026 poz. 454.
@@ -64,6 +66,15 @@ VOL_PREMIUMS = (0.0, 0.10, 0.20)
 VOL_PREMIUM_MAIN = 0.10
 PUT_MONEYNESS = (0.85, 0.90)
 SOLD_PUT_MONEYNESS = 0.75
-HEDGE_GRID = tuple(round(0.01 * i, 2) for i in range(0, 151))
-H2_MIN_GAP_PP = 10.0
-H3_PRICE_BAND = (40_000.0, None)  # from PLN 40,000/t up to the tax cap of the year
+# ---------------------------------------------------------------- the decision studied
+STRATEGIES = ("S1", "S2", "S3", "S4", "S5")
+HEDGED_SHARE = 0.50  # share of the next 12 months' own output; 0.25 and 0.75 as checks
+HEDGED_SHARES_CHECK = (0.25, 0.75)
+TAX_LAW_MAIN = (0.85, 0.374)  # today's coefficient (art. 7, from 2029; 2019-2025 apart from 2022) at every start
+TAIL_Q = 0.05  # protection = change in this quantile of 12-month after-tax cash flow
+WORTH_WEIGHT = 1.0  # zloty of expected cash flow per zloty of better 5th percentile; 0.5 and 2 as checks
+WORTH_WEIGHTS_CHECK = (0.5, 2.0)
+TREND_WINDOW = 12  # months behind the trend condition
+LEVEL_WINDOW = 36  # months behind the average in the level condition
+VOL_COND_WINDOW = 12  # months behind the volatility condition
+TAX_GRID_PRICES = tuple(range(20_000, 72_500, 2_500))  # PLN/t, for the tax what-if

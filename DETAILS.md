@@ -37,57 +37,83 @@ For own output only (copper from purchased concentrate pays no extraction tax an
 with Q = own output per month (395.9 kt a year in the 2026 budget), c = unit cost per tonne, τ = 19% and H the hedge
 payoff in złoty. Annual cash flow is the sum over 12 months.
 
-### Effective hedge ratio
+The cost c drops out of every comparison below, which are differences between hedged and unhedged cash flow.
 
-A hedge book with delta Δ (tonnes, negative when short) removes the share
+### The decision
 
-    h_eff = −(1 − τ) Δ / [ Q (1 − τ − T′(p)) ]
-
-of the after-tax price sensitivity of a month's own output. Option legs enter through their delta from the pricing
-model, as in the delta-adjusted hedge ratios of studies of gold miners (Tufano 1996; Callahan 2002).
-
-### Simulation and pricing
-
-- Joint paths of monthly average copper (USD) and USD/PLN for 12 months from each quarterly start: stationary
-  bootstrap of the sample's joint monthly log changes, mean block 6 months, 2,000 paths. Check: VAR(1) with α-stable
-  innovations, with the regimes of Bielak et al. (2021).
-- Each month is a tranche settled on that month's average price. Options on the average are priced with the
-  Turnbull and Wakeman (1991) approximation on the forward; the forward is the last monthly average (zero basis,
-  ±2% as a check); volatility is the realised volatility of the previous 36 months plus a premium of 10% (0% and 20%
-  as checks), because commodity variance risk premia are negative (Prokopczuk et al. 2017).
+At the start of each month t KGHM hedges a share h of its own output for months t to t + 11 with one structure,
+one average-price tranche per month. Everything about the hedge is fixed from data up to month t − 1: the forward
+is the last monthly average (zero basis), option volatility is the realised volatility of the previous 36 months
+plus 10% (commodity variance risk premia are negative; Prokopczuk et al. 2017), and options on the monthly average
+are priced with the Turnbull and Wakeman (1991) approximation.
 
 | strategy | legs per hedged tonne |
 |---|---|
-| S0 | none |
 | S1 | sold forward |
-| S2 | bought put at 0.90 F (0.85 F as a check) |
+| S2 | bought put at 0.90 F |
 | S3 | bought put at 0.90 F, sold call at the strike that makes the premium zero |
 | S4 | sold put at 0.75 F, bought put at 0.90 F, sold call at the zero-premium strike (KGHM's seagull) |
 | S5 | sold put at 0.75 F, bought put at 0.90 F (put spread, no call) |
-| S6 | S3 spread evenly over 12 quarters ahead (ladder) |
-| S7 | KGHM's disclosed positions |
-| S8 | bought call spread just below the tax cap, scaled by the marginal tax rate |
 
-## Hypotheses and tests
+The main case hedges h = 50% and applies today's tax law (coefficient 0.85, low multiplier 0.374) at every date, so
+that 2005 and 2016 are judged under the same rules KGHM faces now.
 
-| | statement | test | supported if |
-|---|---|---|---|
-| H1 | Monthly changes of the dollar copper price and USD/PLN are negatively related, so the złoty price varies less | variance ratio Var(Δ ln p_PLN) / Var(Δ ln p_USD), stationary bootstrap (mean block 6, 2,000 draws); also in Bielak et al.'s crisis regime (March 2006 to the second half of 2012; September 2012 used here) and the other months | upper end of the 95% interval < 1 |
-| H2 | The tax lowers the forward ratio that maximises the 5th percentile of annual cash flow by at least 10 pp | ratio on a grid of 0-150% in steps of 1 pp, with and without the extraction tax, for each quarterly start; mean gap with Newey-West errors (4 lags) | lower end of the 95% interval ≥ 10 pp |
-| H3 | Between PLN 40,000/t and the cap, a put spread (S5) beats a zero-cost collar (S3) at the same expected cost | for collar ratios 10-50%, the best S5 5th percentile at no higher expected cost minus the collar's, averaged; mean over starts with Newey-West errors | lower end of the 95% interval > 0 |
-| H4 | KGHM's quarterly additions to hedges depend on the 12-month złoty price return | regression with Newey-West errors (4 lags), two-sided; value of the programme (S7) against a ladder (S6) with the same mean ratio | p < 0.05 after Holm |
+### What is measured
 
-H4 starts in Q1 2008, the first quarter whose report gives the open positions. Holm's correction runs over the four one-sided p-values. The research sample is 2002-2017 (returns and quarterly
-starts from July 2012, the first full year of the tax), the holdout 2018 - November 2026, scored once
-(`results/.scored_holdout`). Power is checked before the holdout on data with planted effects.
+For each start and strategy, in per cent of revenue at the start price (own output × last złoty price):
 
-From 2012 to 2017 the złoty copper price stayed below PLN 40,000/t, so H3 has no eligible start in the research
-sample and is tested in the holdout only (the code reports it as not testable rather than passing or failing).
+- realised gain: 12-month after-tax cash flow with the hedge minus without it, on the prices that followed;
+- protection: the rise of the 5th percentile of 12-month after-tax cash flow on 2,000 simulated paths. The paths
+  are a stationary bootstrap (Politis and Romano 1994; mean block 6 months) of the research sample's joint monthly
+  log changes of copper and USD/PLN with their mean removed, so the price trend of the past counts neither as
+  protection nor as cost;
+- net benefit = realised gain + protection; price of protection = −realised gain / protection.
 
-Choices that are mine, not the literature's: the 10 pp margin in H2, the 40,000 PLN band and the 10-50% collar
-ratios in H3, the 10% volatility premium, zero basis, mean block 6 and the 36-month volatility window.
+A hedge is worth it when the net benefit is above zero, i.e. when it buys more improvement of the bad-year cash
+flow than it costs on average. Weighting a złoty of worst case equal to a złoty of average cash flow is my choice;
+under Froot, Scharfstein and Stein (1993) a shortfall that cuts investment is worth more, so the weight 1 is
+conservative (0.5 and 2 are reported). Averages over starts come with 90% moving-block bootstrap intervals (blocks of
+12 starts), since consecutive 12-month windows overlap.
 
-## Checks
+### Market conditions
+
+Known before each start, from the złoty price:
+
+| condition | sides |
+|---|---|
+| trend | the price fell / rose over the previous 12 months |
+| level | the price is below / above its 36-month average |
+| volatility | 12-month realised volatility is below / above the research median (15.9% a year) |
+
+The tax is not a market condition in this sense: it depends on the price level, which drifts over two decades, and
+the research years never came near the cap. Its effect is shown by simulation instead: the same hedges started from
+złoty prices of PLN 20,000 to 70,000/t under today's law, on the same 8,000 bootstrap paths at every price, with the
+median research pricing volatility (24% a year, premium included). For the forward the simulation also finds the share of output (0 to
+100% in steps of 5) that lifts the 5th percentile most, to compare with the share that leaves after-tax cash flow
+flat, (1 − τ − T′(p)) / (1 − τ) (Frestad 2010).
+
+### KGHM's own hedges
+
+From `inputs/kghm_positions.csv`: for each settlement month the book is the one in the last report dated before the
+month. Each leg pays on the month's average price (KGHM uses average-price options), premiums are charged on the
+tonnes settled and the result is converted at the month's average NBP rate. Results are reported by calendar year,
+and per tonne by the market condition in the month after the report that first listed each hedge. Quarter-end
+snapshots miss hedges opened and settled within one quarter (see the checks below).
+
+### Samples
+
+Starts from January 2005 (the first with 36 months of returns for pricing) to January 2017 form the research sample;
+its 12-month windows end by December 2017. Starts from January 2018 to November 2025 form the holdout, kept aside.
+Starts from February to December 2017 belong to neither, so no holdout month enters a research window. The holdout is
+run once (`results/.scored_holdout`) with everything fixed from the research run: the volatility median, the
+bootstrap sample and the patterns to check (`results/research/patterns.csv`). The check asks whether each condition
+splits the realised gain and the net benefit in the same direction as in 2005-2017.
+
+Choices that are mine, not the literature's: half of output as the main share, the 12-month horizon, the 90% and
+75% strikes, the 10% volatility premium, zero basis, the 36-month windows, the weight of 1 on protection, and the
+cut-offs of the conditions.
+
+## Checks of the model and the data
 
 - Validation before any comparison (`python -m cuhedge validate`):
   - Copper extraction tax: the statutory rate on the previous month's average price times own copper in
@@ -101,11 +127,9 @@ ratios in H3, the 10% volatility premium, zero basis, mean block 6 and the 36-mo
     month, against KGHM's "approx. N% of copper sales" (`results/validation_hedges.csv`). The snapshots give 73-94%
     of the stated volume (2014-2025), always below: hedges opened and settled within one quarter appear in no
     quarter-end report. This bounds what the positions file can show and is reported, not used as a pass mark.
-- VAR(1) with α-stable innovations instead of the bootstrap.
-- Volatility premium 0%, 10%, 20%; basis ±2%.
-- Corporate income tax 22% (the 2027 rise for the largest firms was vetoed on 27 November 2026).
-- Tax coefficient 0.85, 0.74, 0.68 and no tax.
-- Own output 5% below and above budget.
+- Variants of the main analysis (`results/<sample>/worth_it_checks.csv`): hedging 25% and 75% of own output; the
+  tax law in force on each date (no tax before 18 April 2012) instead of today's; weights of 0.5 and 2 on
+  protection.
 
 ## KGHM positions file
 
@@ -152,13 +176,8 @@ extraction tax, own copper in concentrate by quarter, copper sales and the share
 
 ## References
 
-Bielak, Grzesiek, Janczura, Wyłomańska (2021), Resources Policy, doi:10.1016/j.resourpol.2021.102308.
-Callahan (2002), Financial Markets, Institutions & Instruments, doi:10.1111/1468-0416.11401.
 Frestad (2010), Energy Economics, doi:10.1016/j.eneco.2009.10.009.
 Froot, Scharfstein, Stein (1993), Journal of Finance, doi:10.1111/j.1540-6261.1993.tb05123.x.
-Jiang, Kapadia, Xing, Zhang (2024), SSRN, doi:10.2139/ssrn.4709420.
-MacKay, Moeller (2007), Journal of Finance, doi:10.1111/j.1540-6261.2007.01239.x.
 Politis, Romano (1994), Journal of the American Statistical Association, doi:10.1080/01621459.1994.10476870.
 Prokopczuk, Symeonidis, Wese Simen (2017), Journal of Banking & Finance, doi:10.1016/j.jbankfin.2017.05.003.
-Tufano (1996), Journal of Finance, doi:10.1111/j.1540-6261.1996.tb04064.x.
 Turnbull, Wakeman (1991), Journal of Financial and Quantitative Analysis, doi:10.2307/2331213.

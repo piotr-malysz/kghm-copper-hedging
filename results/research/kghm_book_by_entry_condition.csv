@@ -1,0 +1,7 @@
+condition,side,tonnes,net_usd_t,net_pct_of_entry_price
+trend,price fell over 12 months,620250,178.6,1.17
+trend,price rose over 12 months,738375,-138.2,-2.16
+level,below its 36-month average,423750,-46.4,-1.95
+level,above its 36-month average,934875,30.4,-0.05
+volatility,calm: 12-month volatility below the research median,381750,-283.4,-3.64
+volatility,turbulent: above it,976875,119.7,0.53

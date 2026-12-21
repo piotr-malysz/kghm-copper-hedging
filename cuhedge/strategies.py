@@ -2,7 +2,7 @@
 
 S0 none, S1 forward, S2 bought put, S3 zero-cost collar, S4 seagull (zero-cost collar financed partly by a sold put),
 S5 put spread (bought put, sold lower put, no call), S8 bought call spread just below the tax cap.
-S6 (a ladder over 12 quarters) and S7 (KGHM's disclosed book) are built from these legs in the analysis.
+KGHM's own book is evaluated from its disclosed positions in book.py; it is not built from these legs.
 """
 
 from __future__ import annotations
