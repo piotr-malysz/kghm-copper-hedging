@@ -1,0 +1,36 @@
+condition,side,strategy,starts,gain_pct,paid_share,gain_when_price_fell_most_pct,tail_pct,net_pct,price_of_protection,net_lo90,net_hi90,worth_it
+all,all,S1,95,-2.064,0.389,2.534,4.683,2.619,0.441,0.298,4.929,True
+all,all,S2,95,-0.24,0.2,0.097,3.729,3.49,0.064,3.128,3.829,True
+all,all,S3,95,-1.308,0.337,0.654,4.167,2.86,0.314,1.466,4.227,True
+all,all,S4,95,-1.257,0.337,0.652,2.98,1.723,0.422,0.307,3.066,True
+all,all,S5,95,-0.201,0.2,0.142,2.505,2.304,0.08,2.015,2.637,True
+trend,price fell over 12 months,S1,41,-2.745,0.268,-0.397,4.947,2.201,0.555,0.14,4.51,True
+trend,price fell over 12 months,S2,41,-0.485,0.049,-0.575,3.771,3.285,0.129,2.788,3.679,True
+trend,price fell over 12 months,S3,41,-1.512,0.195,-0.121,4.234,2.722,0.357,1.465,3.846,True
+trend,price fell over 12 months,S4,41,-1.452,0.22,-0.096,3.003,1.551,0.483,0.283,2.626,True
+trend,price fell over 12 months,S5,41,-0.442,0.049,-0.515,2.505,2.063,0.176,1.735,2.324,True
+trend,price rose over 12 months,S1,54,-1.547,0.481,3.565,4.482,2.936,0.345,0.3,5.522,True
+trend,price rose over 12 months,S2,54,-0.053,0.315,0.43,3.698,3.645,0.014,3.268,4.101,True
+trend,price rose over 12 months,S3,54,-1.153,0.444,0.97,4.117,2.964,0.28,1.426,4.609,True
+trend,price rose over 12 months,S4,54,-1.109,0.426,0.965,2.963,1.854,0.374,0.21,3.551,True
+trend,price rose over 12 months,S5,54,-0.019,0.315,0.463,2.506,2.488,0.007,2.149,2.986,True
+level,below its 36-month average,S1,33,-4.675,0.091,-1.131,4.904,0.229,0.953,-1.333,1.064,True
+level,below its 36-month average,S2,33,-0.456,0.03,-0.536,3.799,3.343,0.12,2.931,3.632,True
+level,below its 36-month average,S3,33,-2.418,0.091,-0.155,4.223,1.805,0.573,0.055,3.35,True
+level,below its 36-month average,S4,33,-2.337,0.152,-0.105,3.02,0.684,0.774,-1.164,2.266,True
+level,below its 36-month average,S5,33,-0.419,0.03,-0.491,2.559,2.139,0.164,1.837,2.333,True
+level,above its 36-month average,S1,62,-0.674,0.548,2.369,4.565,3.89,0.148,1.688,6.002,True
+level,above its 36-month average,S2,62,-0.125,0.29,0.068,3.692,3.568,0.034,3.193,3.995,True
+level,above its 36-month average,S3,62,-0.717,0.468,0.639,4.138,3.421,0.173,2.39,4.663,True
+level,above its 36-month average,S4,62,-0.683,0.435,0.636,2.959,2.276,0.231,1.102,3.532,True
+level,above its 36-month average,S5,62,-0.085,0.29,0.119,2.477,2.392,0.034,2.092,2.827,True
+volatility,calm: 12-month volatility below the research median,S1,70,-2.521,0.4,3.099,4.85,2.329,0.52,-0.378,5.065,True
+volatility,calm: 12-month volatility below the research median,S2,70,-0.136,0.229,0.375,3.781,3.646,0.036,3.33,3.996,True
+volatility,calm: 12-month volatility below the research median,S3,70,-1.661,0.329,0.922,4.183,2.523,0.397,0.727,4.303,True
+volatility,calm: 12-month volatility below the research median,S4,70,-1.612,0.343,0.917,2.969,1.357,0.543,-0.486,3.159,True
+volatility,calm: 12-month volatility below the research median,S5,70,-0.104,0.229,0.407,2.53,2.426,0.041,2.157,2.796,True
+volatility,turbulent: above it,S1,25,-0.785,0.36,1.808,4.214,3.429,0.186,2.425,4.422,True
+volatility,turbulent: above it,S2,25,-0.531,0.12,-0.436,3.584,3.053,0.148,2.631,3.221,True
+volatility,turbulent: above it,S3,25,-0.32,0.36,0.212,4.123,3.803,0.078,3.472,4.306,True
+volatility,turbulent: above it,S4,25,-0.264,0.32,0.212,3.013,2.749,0.088,2.551,3.12,True
+volatility,turbulent: above it,S5,25,-0.472,0.12,-0.368,2.437,1.965,0.194,1.682,2.088,True
