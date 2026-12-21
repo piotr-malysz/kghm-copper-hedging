@@ -158,6 +158,8 @@ def cmd_run(args) -> None:
     if research:
         figures.figure2(summ, FIGURES / "fig2_conditions.png")
         figures.figure3(grid, FIGURES / "fig3_tax_grid.png")
+    else:
+        figures.figure2(summ, FIGURES / "fig4_conditions_holdout.png", period="2018-2025")
     guard.mark_scored(args.sample, note=args.reason or "")
     print(summ[summ["condition"] == "all"].round(2).to_string(index=False))
 

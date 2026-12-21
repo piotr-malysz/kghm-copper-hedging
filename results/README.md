@@ -12,4 +12,6 @@
   - `tax_grid.csv`: protection by złoty start price under today's law, and the best forward share;
   - `kghm_book_by_year.csv`, `kghm_book_by_entry_condition.csv`: what KGHM's own copper hedges did, 2008-2017;
   - `cuts.json`: the volatility median used to split both samples.
-- `holdout/` appears when the 2018-2025 starts have been run, once.
+- `holdout/` (starts 2018-2025, run once on 21 December 2026, marker `.scored_holdout`): the same files as
+  `research/` without the tax grid, plus `patterns_check.csv` (does each condition split the outcome in the 2005-2017
+  direction?) and KGHM's book for 2018 to November 2026.

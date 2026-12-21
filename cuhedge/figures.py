@@ -86,8 +86,8 @@ def _style(ax):
     ax.tick_params(colors=INK2, labelsize=8.5, length=0)
 
 
-def figure2(summary: pd.DataFrame, out: Path) -> pd.DataFrame:
-    """Realised gain of a 50% hedge on each side of each market condition, research starts (dumbbells)."""
+def figure2(summary: pd.DataFrame, out: Path, period: str = "2005-2017") -> pd.DataFrame:
+    """Realised gain of a 50% hedge on each side of each market condition (dumbbells)."""
     from .worth import CONDITIONS
     short = {"trend": ("after a 12-month fall", "after a 12-month rise"),
              "level": ("price below its 3-year average", "price above it"),
@@ -118,7 +118,7 @@ def figure2(summary: pd.DataFrame, out: Path) -> pd.DataFrame:
             t.set_color(INK)
     axes[0].set_yticks(range(len(names)), [NAMES[n] for n in names])
     axes[0].invert_yaxis()
-    fig.suptitle("Hedging half of next year's own output, starts 2005-2017: what the hedge added to after-tax cash flow",
+    fig.suptitle(f"Hedging half of next year's own output, starts {period}: what the hedge added to after-tax cash flow",
                  fontsize=10, color=INK, x=0.01, ha="left")
     fig.savefig(out, dpi=150)
     plt.close(fig)

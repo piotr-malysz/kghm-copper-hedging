@@ -17,10 +17,14 @@ against its three-year average, volatility). The tax acts through the price leve
 simulated from a range of złoty prices under today's law. KGHM's own book, transcribed from its reports, shows what
 the company's hedging actually did.
 
-## Results so far: 2005-2017
+## Results
 
-The conditions are read on starts from January 2005 to January 2017. Starts from 2018 to 2025 are kept aside to
-check them once.
+**Answer.** In both periods hedging half of next year's output bought more protection than it cost, with every
+structure. Puts and put spreads gave the cheapest protection. Forwards, collars and seagulls placed in turbulent
+markets cost less than those placed in calm ones. Timing on the price's own trend or level did not survive the check. Under the tax, a
+forward should cover less near the cap.
+
+### Research starts, January 2005 to January 2017
 
 | hedge on half of own output | realised gain | protection | price of protection | net, 90% interval |
 |---|---|---|---|---|
@@ -51,6 +55,34 @@ Per cent of revenue at the start price; the interval is a block bootstrap over t
   lost USD 138/t.
 
 ![Realised gain by market condition](figures/fig2_conditions.png)
+
+### Check on starts from January 2018 to November 2025, run once
+
+Everything was fixed from the research run (the volatility median, the bootstrap sample, the patterns to check).
+
+| hedge on half of own output | price of protection 2005-2017 | 2018-2025 | net 2018-2025, 90% interval |
+|---|---|---|---|
+| forward | 0.26 | 0.44 | 2.62% (0.30; 4.93) |
+| put at 90% | −0.05 | 0.06 | 3.49% (3.13; 3.83) |
+| zero-cost collar | 0.28 | 0.31 | 2.86% (1.47; 4.23) |
+| seagull, as KGHM uses | 0.45 | 0.42 | 1.72% (0.31; 3.07) |
+| put spread 75/90 | 0.04 | 0.08 | 2.30% (2.02; 2.64) |
+
+- Hedging stayed worth it with every structure, and puts and put spreads stayed the cheapest protection.
+- Volatility held: for all five structures the net benefit split the same way as in 2005-2017. Forwards, collars
+  and seagulls placed in turbulent markets cost well under half as much per unit of protection as those placed in
+  calm ones (forward 0.19 against 0.52, seagull 0.09 against 0.54). For puts and put spreads calm markets were the
+  better time in both periods.
+- Trend and level reversed: in 2018-2025, hedges placed after a rise or above the three-year average cost less,
+  not more. Timing hedges on the price's own path did not survive, in line with the evidence that selective
+  hedging on price views rarely pays.
+- KGHM's own copper hedges lost PLN 2.88 billion before income tax from 2018 to November 2026. That includes
+  2.00 billion in 2021, when the złoty price rose 50% through sold calls at USD 6,600-7,500/t, and 0.56 billion in
+  2026. Hedges added after a rise lost USD 717/t, after a fall USD 211/t; added in calm markets USD 856/t, in
+  turbulent ones USD 167/t. In 2021 the copper book's settlements before premiums (−PLN 1,656 million) were close
+  to KGHM's reported revenue adjustment for all its hedges (−PLN 1,651 million).
+
+![Realised gain by market condition, holdout](figures/fig4_conditions_holdout.png)
 
 ![Protection and best forward share against the zloty price](figures/fig3_tax_grid.png)
 
@@ -91,7 +123,7 @@ python -m cuhedge tax-table                  # results/tax_table.csv
 python -m cuhedge figures                    # figures/fig1_kept_share.png and its data
 python -m cuhedge validate                   # tax and settled hedges against KGHM's figures
 python -m cuhedge run --sample research      # results/research/, figures 2 and 3
-python -m cuhedge run --sample holdout       # 2018-2025 starts, once; a second run needs --force
+python -m cuhedge run --sample holdout       # 2018-2025 starts, once (run 21 Dec 2026); again needs --force
 pytest -q
 ```
 
