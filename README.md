@@ -20,9 +20,11 @@ factor in Frestad (2010), extended from a flat profit tax to a progressive price
 
 ![Share of a price rise kept](figures/fig1_kept_share.png)
 
-**Status.** The `cuhedge` package, the data download and the tax model are in place and tested. The four tests
-below run once KGHM's disclosed hedge positions are transcribed into `inputs/kghm_positions.csv` and the
-rebuilt tax and hedge results match the company's reports within 10% a year.
+**Status.** KGHM's copper hedges are transcribed into `inputs/kghm_positions.csv`: 809 structures (2,013 option
+legs) from 78 reports, every quarter-end from Q1 2008 to Q3 2026 plus the year-ends 2005-2007. The tax model rebuilds
+the copper part of KGHM's extraction tax within 5.2% in each of the six years the company reports it separately
+(2013, 2015-2017, 2024, 2025). The copper hedge result cannot be checked, because KGHM reports one revenue adjustment
+for copper, silver and the dollar together. The four tests below have not been run yet.
 
 | test | question | rule |
 |---|---|---|
@@ -51,7 +53,8 @@ pip install -r requirements-lock.txt && pip install -e . --no-deps
 python -m cuhedge data                       # World Bank and NBP into data/ (not committed), SHA-256 in a manifest
 python -m cuhedge tax-table                  # results/tax_table.csv
 python -m cuhedge figures                    # figures/fig1_kept_share.png and its data
-python -m cuhedge run --sample research      # H1-H3 once the positions are in
+python -m cuhedge validate                   # tax and settled hedges against KGHM's figures, results/validation_*.csv
+python -m cuhedge run --sample research      # H1-H3
 python -m cuhedge run --sample holdout       # scored once; a second run needs --force
 pytest -q
 ```
