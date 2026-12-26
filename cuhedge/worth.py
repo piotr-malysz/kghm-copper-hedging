@@ -13,7 +13,7 @@ expected cash flow it costs is smaller than the improvement of the bad-year cash
 protection is that ratio: cost per zloty of better 5th percentile.
 
 The tax works through the price level rather than through market moves: `tax_grid` simulates the same hedges from
-a range of zloty prices under today's law, because the history before 2018 never came near the tax cap.
+a range of zloty prices under a given coefficient, because the history before 2018 never came near the tax cap.
 """
 
 from __future__ import annotations
@@ -85,8 +85,8 @@ def evaluate(panel: pd.DataFrame, pool: np.ndarray, start: pd.Period, rng: np.ra
              n_paths: int, tax_law: tuple[float, float] | None, weight: float) -> list[dict]:
     """Realised gain and simulated tail change of each strategy for one start, per cent of revenue at the start price.
 
-    tax_law: (coefficient, low multiplier) of the extraction tax applied in every month (today's law as if it had
-    always applied); None = the law in force on each date, with no tax before 18 April 2012.
+    tax_law: (coefficient, low multiplier) of the extraction tax applied in every month, as if it had always been in
+    force; None = the law in force on each date, with no tax before 18 April 2012.
     """
     last = start - 1
     cu0, fx0 = float(panel.loc[last, "copper_usd"]), float(panel.loc[last, "usdpln"])

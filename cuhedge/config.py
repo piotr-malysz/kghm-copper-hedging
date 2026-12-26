@@ -70,7 +70,7 @@ SOLD_PUT_MONEYNESS = 0.75
 STRATEGIES = ("S1", "S2", "S3", "S4", "S5")
 HEDGED_SHARE = 0.50  # share of the next 12 months' own output; 0.25 and 0.75 as checks
 HEDGED_SHARES_CHECK = (0.25, 0.75)
-TAX_LAW_MAIN = (0.85, 0.374)  # today's coefficient (art. 7, from 2029; 2019-2025 apart from 2022) at every start
+TAX_LAW_MAIN = (0.85, 0.374)  # the permanent coefficient (art. 7: 2019-2025 apart from 2022, again from 2029) at every start
 TAIL_Q = 0.05  # protection = change in this quantile of 12-month after-tax cash flow
 WORTH_WEIGHT = 1.0  # zloty of expected cash flow per zloty of better 5th percentile; 0.5 and 2 as checks
 WORTH_WEIGHTS_CHECK = (0.5, 2.0)
@@ -78,3 +78,5 @@ TREND_WINDOW = 12  # months behind the trend condition
 LEVEL_WINDOW = 36  # months behind the average in the level condition
 VOL_COND_WINDOW = 12  # months behind the volatility condition
 TAX_GRID_PRICES = tuple(range(20_000, 72_500, 2_500))  # PLN/t, for the tax what-if
+TAX_GRID_LAWS = ((0.68, 0.374), (0.74, 0.374), (0.85, 0.374))  # in force in 2027-2028, in 2026 and from 2029
+TAX_LAW_NEXT = TAX_GRID_LAWS[0]  # meets a hedge of the next 12 months

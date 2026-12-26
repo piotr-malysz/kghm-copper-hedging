@@ -16,14 +16,15 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from . import tax  # noqa: E402
-from .config import CIT  # noqa: E402
+from .config import CIT, TAX_LAW_NEXT  # noqa: E402
 
 INK = "#191919"
 INK2 = "#666666"
 GRID = "#e6e6e6"
 # One hue, light to dark, because the three coefficients are ordered.
 SHADES = {0.85: "#9cc4f2", 0.74: "#257de0", 0.68: "#0b4a99"}
-LABELS = {0.85: "0.85 (Jul 2019-2025)", 0.74: "0.74 (2026)", 0.68: "0.68 (2027-2028)"}
+LABELS = {0.85: "0.85 (Jul 2019-2025, from 2029)", 0.74: "0.74 (2026)", 0.68: "0.68 (2027-2028)"}
+AFTER_2025 = {**LABELS, 0.85: "0.85 (from 2029)"}
 
 
 def kept_curve(prices: np.ndarray, coef: float, cit: float = CIT) -> np.ndarray:
@@ -128,37 +129,42 @@ def figure2(summary: pd.DataFrame, out: Path, period: str = "2005-2017") -> pd.D
 
 
 def figure3(grid: pd.DataFrame, out: Path, cit: float = CIT) -> pd.DataFrame:
-    """Simulated protection of a 50% hedge, and the forward share that protects best, against the zloty price."""
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.5, 4.0), constrained_layout=True)
-    cap = tax.cap_price(0.85) / 1000
+    """Left: simulated protection of a 50% hedge against the zloty price, under the coefficient that a hedge of the next
+    12 months meets. Right: the forward share that protects best, under each coefficient."""
+    coef, low = TAX_LAW_NEXT
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.5, 4.2), constrained_layout=True)
+    cap = tax.cap_price(coef) / 1000
     for ax in (a1, a2):
         _style(ax)
         ax.grid(axis="y", color=GRID, linewidth=1.0)
-        ax.axvline(cap, color=INK2, lw=1, ls=(0, (2, 2)))
+        ax.set_xlabel("zloty copper price at the start, thousand PLN/t", fontsize=8.5, color=INK2)
+    now = grid[grid["coefficient"] == coef]
     for name, color in SERIES.items():
-        g = grid[grid["strategy"] == name]
+        g = now[now["strategy"] == name]
         a1.plot(g["price_pln"] / 1000, g["tail_pct"], color=color, lw=2, marker="o", ms=4.5, label=NAMES[name])
     a1.set_ylim(bottom=0)
-    a1.text(cap + 0.5, a1.get_ylim()[1] * 0.95, "tax cap", fontsize=8, color=INK2, va="top")
-    a1.set_xlabel("zloty copper price at the start, thousand PLN/t", fontsize=8.5, color=INK2)
+    a1.axvline(cap, color=INK2, lw=1, ls=(0, (2, 2)))
+    a1.text(cap + 0.5, a1.get_ylim()[1] * 0.97, f"tax cap at {coef}", fontsize=8, color=INK2, va="top")
     a1.set_ylabel("rise of the 5th percentile of 12-month\nafter-tax cash flow, % of revenue", fontsize=8.5, color=INK2)
-    leg = a1.legend(loc="lower left", frameon=False, fontsize=8)
-    for t in leg.get_texts():
-        t.set_color(INK)
-    fwd = grid[grid["strategy"] == "S1"]
-    prices = np.linspace(fwd["price_pln"].min(), fwd["price_pln"].max(), 400)
-    local = np.clip((1 - cit - tax.marginal(prices, 0.85, 0.374)) / (1 - cit), 0, None)
-    a2.plot(prices / 1000, local, color=INK2, lw=1.5, ls=(0, (4, 2)), label="share that leaves after-tax cash flow flat")
-    a2.plot(fwd["price_pln"] / 1000, fwd["best_forward_share"], color=SERIES["S1"], lw=2, marker="o", ms=4.5,
-            label="share that lifts the 5th percentile most")
-    a2.set_ylim(0, 1.25)
-    a2.set_xlabel("zloty copper price at the start, thousand PLN/t", fontsize=8.5, color=INK2)
+    a1.set_title(f"Half of output hedged, tax coefficient {LABELS[coef]}", fontsize=9.5, color=INK, loc="left")
+    prices = np.linspace(grid["price_pln"].min(), grid["price_pln"].max(), 400)
+    local = np.clip((1 - cit - tax.marginal(prices, coef, low)) / (1 - cit), 0, None)
+    a2.plot(prices / 1000, local, color=INK2, lw=1.5, ls=(0, (4, 2)),
+            label=f"share that leaves after-tax cash flow flat, {coef}")
+    for k in sorted(grid["coefficient"].unique(), reverse=True):
+        g = grid[(grid["coefficient"] == k) & (grid["strategy"] == "S1")]
+        a2.plot(g["price_pln"] / 1000, g["best_forward_share"], color=SHADES[k], lw=2, marker="o", ms=4.5,
+                label=f"share that lifts the 5th percentile most, {AFTER_2025[k]}")
+    a2.set_ylim(0, 1.5)
+    a2.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     a2.set_ylabel("forward, share of own output", fontsize=8.5, color=INK2)
-    leg = a2.legend(loc="upper left", frameon=False, fontsize=8)
-    for t in leg.get_texts():
-        t.set_color(INK)
-    fig.suptitle("Under today's tax (coefficient 0.85), a forward protects least between PLN 40,000 and 50,000/t, below the cap",
-                 fontsize=10, color=INK, x=0.01, ha="left")
+    a2.set_title("How much of output to sell forward", fontsize=9.5, color=INK, loc="left")
+    for ax, where in ((a1, "lower left"), (a2, "upper left")):
+        leg = ax.legend(loc=where, frameon=False, fontsize=8)
+        for t in leg.get_texts():
+            t.set_color(INK)
+    fig.suptitle("A forward protects least near the tax cap, with the coefficient of 2027-2028 between PLN 45,000 and "
+                 "55,000/t", fontsize=10, color=INK, x=0.01, ha="left")
     fig.savefig(out, dpi=150)
     plt.close(fig)
     df = grid.copy()

@@ -29,8 +29,8 @@ def annual_cash_flow(cu_usd: np.ndarray, fx: np.ndarray, start: pd.Period, last_
 
     cu_usd, fx: arrays (paths x months) of monthly averages. hedge_usd_per_t: payoff per hedged tonne in USD for
     each path and month (net of premium); hedged_share: share of monthly own output hedged.
-    tax_override: (coefficient, low-formula multiplier) applied in every month instead of the law in force, e.g. today's
-    law as if it had always applied.
+    tax_override: (coefficient, low-formula multiplier) applied in every month instead of the law in force, as if it had
+    always applied.
     """
     n, h = cu_usd.shape
     q = output_t / 12.0

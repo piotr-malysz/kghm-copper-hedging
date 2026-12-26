@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from cuhedge import book, cashflow, data, guard, metrics, pricing, simulate, strategies, tax, worth
-from cuhedge.config import CAP_PLN_T, CIT, OWN_OUTPUT_T
+from cuhedge.config import CAP_PLN_T, CIT, OWN_OUTPUT_T, TAX_GRID_LAWS
 
 
 # ---------------------------------------------------------------- tax
@@ -184,6 +184,18 @@ def test_forward_gain_is_after_tax_payoff():
     expected = (1 - CIT) * 0.5 * OWN_OUTPUT_T / 12 * pay / (OWN_OUTPUT_T * panel.loc[start - 1, "copper_pln"]) * 100
     assert r["gain_pct"] == pytest.approx(expected)
     assert r["tail_pct"] == pytest.approx(0.0, abs=1e-9)  # flat simulated paths: the forward pays nothing
+
+
+def test_the_grid_uses_the_laws_in_force_and_a_lower_coefficient_moves_the_dip_up():
+    assert [tax.coefficient(date(y, 6, 1)) for y in (2027, 2026, 2029)] == list(TAX_GRID_LAWS)
+    pool = np.random.default_rng(4).normal(0, [0.07, 0.03], (120, 2))
+    pool -= pool.mean(axis=0)
+    dip = {}
+    for law in TAX_GRID_LAWS:
+        g = worth.tax_grid(pool, 3.6, 0.24, np.random.default_rng(1), prices=range(30_000, 70_000, 5_000), names=["S1"],
+                           share=0.5, n_paths=2_000, tax_law=law, start=pd.Period("2026-12", "M"))
+        dip[law[0]] = g.loc[g["tail_pct"].idxmin(), "price_pln"]
+    assert dip[0.68] >= dip[0.74] >= dip[0.85] and dip[0.68] > dip[0.85]
 
 
 def test_state_uses_only_the_past():

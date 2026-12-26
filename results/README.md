@@ -7,9 +7,11 @@
 - `research/` (starts 2005-2017):
   - `starts.csv`: one row per start and strategy: market state, realised gain, protection, net benefit;
   - `worth_it.csv`: averages per strategy, overall and on each side of each condition, with 90% intervals;
-  - `worth_it_checks.csv`: the same for 25% and 75% hedges, the tax law in force, and weights 0.5 and 2;
+  - `worth_it_checks.csv`: the same for 25% and 75% hedges, the tax law in force, weights 0.5 and 2, and the tax
+    coefficient of 2027-2028 (0.68);
   - `patterns.csv`: the gap between the two sides of each condition, to be checked on the holdout;
-  - `tax_grid.csv`: protection by złoty start price under today's law, and the best forward share;
+  - `tax_grid.csv`: protection by złoty start price under the tax coefficients of 2027-2028 (0.68), 2026 (0.74) and
+    from 2029 (0.85), and the best forward share;
   - `kghm_book_by_year.csv`, `kghm_book_by_entry_condition.csv`: what KGHM's own copper hedges did, 2008-2017;
   - `cuts.json`: the volatility median used to split both samples.
 - `holdout/` (starts 2018-2025, run once on 21 December 2026, marker `.scored_holdout`): the same files as

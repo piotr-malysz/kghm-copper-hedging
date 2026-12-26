@@ -14,8 +14,8 @@ revenue at the start price:
 A hedge is counted as worth it when the protection is larger than the cost, that is when the price of protection
 (cost per złoty of better worst case) is below 1. The starts are grouped by the market at the time (trend, price
 against its three-year average, volatility). The tax acts through the price level, so the same hedges are also
-simulated from a range of złoty prices under today's law. KGHM's own book, transcribed from its reports, shows what
-the company's hedging actually did.
+simulated from a range of złoty prices, under the tax coefficients of 2026 (0.74), of 2027-2028 (0.68) and from 2029
+(0.85). KGHM's own book, transcribed from its reports, shows what the company's hedging actually did.
 
 ## Results
 
@@ -34,7 +34,9 @@ forward should cover less near the cap.
 | seagull, as KGHM uses | −1.38% | 3.03% | 0.45 | 1.65% (0.09; 3.46) |
 | put spread 75/90 | −0.09% | 2.14% | 0.04 | 2.04% (1.36; 2.70) |
 
-Per cent of revenue at the start price; the interval is a block bootstrap over the overlapping starts.
+Per cent of revenue at the start price; the interval is a block bootstrap over the overlapping starts. Every start is
+taxed with the permanent coefficient, 0.85. With the 0.68 of 2027-2028 the net benefits are a little larger, by up to
+0.3 points.
 
 - Hedging was worth it on average with every structure. Puts and put spreads came nearly free, because the
   premium was won back in the falls. Forwards and collars cost about a quarter of the protection they gave. The
@@ -44,10 +46,11 @@ Per cent of revenue at the start price; the interval is a block bootstrap over t
   several times more. For a forward the price of protection was 0.43 after a rise against 0.11 after a fall, 0.45
   above the average against 0.00 below it, and 0.39 in a calm market against 0.14 in a turbulent one. A seagull
   placed in a calm market cost 0.70 of its protection, and its interval reaches below zero.
-- The tax: under today's coefficient (0.85) a forward protects least between PLN 40,000 and 50,000/t, just below the
-  cap. There the forward share that lifts the bad years most falls to about 30% of own output, against 60% at
-  PLN 20,000/t and 75% at PLN 70,000/t. Near the cap a large hedge over-hedges, because the tax already absorbs most
-  of a price fall.
+- The tax: a forward protects least near the price at which the tax reaches its cap. With the coefficient of 2027-2028
+  (0.68), which a hedge of the next 12 months meets, that is between PLN 45,000 and 55,000/t, and copper was there in
+  November 2026. The forward share that lifts the bad years most falls to about 35% of own output, against 65% at
+  PLN 20,000/t and 70% at PLN 70,000/t. With the coefficient from 2029 (0.85) the dip lies between 40,000 and 50,000 and
+  reaches 30%. Near the cap a large hedge over-hedges, because the tax already absorbs most of a price fall.
 - KGHM's own copper hedges from 2008 to 2017 netted PLN 139 million before income tax: +758 million in years when
   the złoty price fell, −619 million in years it rose. That includes PLN 1.47 billion of premiums. The premiums of
   puts bought in 2007 and early 2008 (settled in 2008 and the first half of 2009) are not disclosed, so those two
@@ -94,13 +97,16 @@ Below the cap the tax takes most of a price rise; above it only corporate income
 enter only the income-tax base, so the forward share that leaves after-tax cash flow flat is
 (1 − 0.19 − T′(p)) / (1 − 0.19), where T′ is the tax's marginal rate (Frestad 2010, extended to a price tax).
 
-| price, PLN/t | marginal tax 2026 | kept after both taxes | forward ratio that neutralises it |
+| price, PLN/t | marginal tax, 2026 / 2027-2028 | kept after both taxes | forward ratio that neutralises it |
 |---|---|---|---|
-| 30,000 | 0.33 | 0.48 | 0.59 |
-| 40,000 | 0.49 | 0.32 | 0.39 |
-| 45,000 | 0.58 | 0.23 | 0.28 |
-| 50,000 | 0.68 | 0.13 | 0.16 |
-| 55,000 (above the cap of 52,417) | 0 | 0.81 | 1.00 |
+| 30,000 | 0.33 / 0.30 | 0.48 / 0.51 | 0.59 / 0.63 |
+| 40,000 | 0.49 / 0.45 | 0.32 / 0.36 | 0.39 / 0.44 |
+| 45,000 | 0.58 / 0.54 | 0.23 / 0.27 | 0.28 / 0.34 |
+| 50,000 | 0.68 / 0.62 | 0.13 / 0.19 | 0.16 / 0.23 |
+| 55,000 (above the caps of 52,417 and 54,310) | 0 | 0.81 | 1.00 |
+
+This ratio holds for a small price move. Over a whole year the price can cross the cap, so the share that lifts the bad
+years most changes less with the price (figure above).
 
 ![Share of a price rise kept](figures/fig1_kept_share.png)
 

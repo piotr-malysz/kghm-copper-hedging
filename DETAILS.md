@@ -55,8 +55,9 @@ are priced with the Turnbull and Wakeman (1991) approximation.
 | S4 | sold put at 0.75 F, bought put at 0.90 F, sold call at the zero-premium strike (KGHM's seagull) |
 | S5 | sold put at 0.75 F, bought put at 0.90 F (put spread, no call) |
 
-The main case hedges h = 50% and applies today's tax law (coefficient 0.85, low multiplier 0.374) at every date, so
-that 2005 and 2016 are judged under the same rules KGHM faces now.
+The main case hedges h = 50% and applies the permanent coefficient (k = 0.85, m = 0.374) at every date, so that 2005 and
+2016 are judged under the same rules. A hedge placed now meets a lower one: k is 0.74 until the end of 2026 and 0.68 in
+2027-2028.
 
 ### What is measured
 
@@ -85,12 +86,12 @@ Known before each start, from the złoty price:
 | level | the price is below / above its 36-month average |
 | volatility | 12-month realised volatility is below / above the research median (15.9% a year) |
 
-The tax is not a market condition in this sense: it depends on the price level, which drifts over two decades, and
-the research years never came near the cap. Its effect is shown by simulation instead: the same hedges started from
-złoty prices of PLN 20,000 to 70,000/t under today's law, on the same 8,000 bootstrap paths at every price, with the
-median research pricing volatility (24% a year, premium included). For the forward the simulation also finds the share of output (0 to
-100% in steps of 5) that lifts the 5th percentile most, to compare with the share that leaves after-tax cash flow
-flat, (1 − τ − T′(p)) / (1 − τ) (Frestad 2010).
+The tax is not a market condition in this sense: it depends on the price level, which drifts over two decades, and the
+research years never came near the cap. Its effect is shown by simulation instead: the same hedges started from złoty
+prices of PLN 20,000 to 70,000/t under each of the coefficients 0.68, 0.74 and 0.85, on the same 8,000 bootstrap paths
+at every price, with the median research pricing volatility (24% a year, premium included). For the forward the
+simulation also finds the share of output (0 to 100% in steps of 5) that lifts the 5th percentile most, to compare
+with the share that leaves after-tax cash flow flat, (1 − τ − T′(p)) / (1 − τ) (Frestad 2010).
 
 ### KGHM's own hedges
 
@@ -128,8 +129,8 @@ cut-offs of the conditions.
     of the stated volume (2014-2025), always below: hedges opened and settled within one quarter appear in no
     quarter-end report. This bounds what the positions file can show and is reported, not used as a pass mark.
 - Variants of the main analysis (`results/<sample>/worth_it_checks.csv`): hedging 25% and 75% of own output; the
-  tax law in force on each date (no tax before 18 April 2012) instead of today's; weights of 0.5 and 2 on
-  protection.
+  tax law in force on each date (no tax before 18 April 2012) instead of the permanent coefficient; weights of 0.5
+  and 2 on protection; for the research starts also the coefficient of 2027-2028, 0.68, at every date.
 
 ## KGHM positions file
 
@@ -173,6 +174,12 @@ Points to know:
 
 `inputs/kghm_reported.csv` holds the figures used in the checks, each with its report: the copper part of the
 extraction tax, own copper in concentrate by quarter, copper sales and the share of sales hedged.
+
+## Corrections
+
+**26 December 2026.** The texts and Figure 3 called 0.85 today's coefficient. The law sets 0.74 for 2026 and 0.68 for
+2027-2028, and 0.85 returns in 2029. The main comparison keeps 0.85, now under its proper name, and the simulation by
+price covers all three coefficients. Every number published for 0.85 is the same as before.
 
 ## References
 

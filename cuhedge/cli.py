@@ -23,8 +23,10 @@ from .config import (
     RESULTS,
     SEED,
     STRATEGIES,
+    TAX_GRID_LAWS,
     TAX_GRID_PRICES,
     TAX_LAW_MAIN,
+    TAX_LAW_NEXT,
     WORTH_WEIGHT,
     WORTH_WEIGHTS_CHECK,
 )
@@ -135,6 +137,10 @@ def cmd_run(args) -> None:
     for w in WORTH_WEIGHTS_CHECK:
         d = df.assign(net_pct=df["gain_pct"] + w * df["tail_pct"])
         checks.append(worth.summarise(d, rng).assign(check=f"weight {w}"))
+    if research:
+        d = worth.split(_evaluate(panel, pool, starts, seed, n_paths=args.n_paths, share=HEDGED_SHARE,
+                                  tax_law=TAX_LAW_NEXT), cuts)
+        checks.append(worth.summarise(d, rng).assign(check=f"tax coefficient {TAX_LAW_NEXT[0]}"))
     _write(pd.concat(checks).round(3), out / "worth_it_checks.csv")
     pat = worth.patterns(summ)
     _write(pat.round(3), out / "patterns.csv")
@@ -144,9 +150,12 @@ def cmd_run(args) -> None:
     if research:
         last = panel.index[-1]
         sigma = float(np.median([worth.pricing_vol(panel, st) for st in starts]))
-        grid = worth.tax_grid(pool, float(panel.loc[last, "usdpln"]), sigma, np.random.default_rng(seed + 11),
-                              prices=TAX_GRID_PRICES, names=STRATEGIES, share=HEDGED_SHARE, n_paths=4 * args.n_paths,
-                              tax_law=TAX_LAW_MAIN, start=last + 1)
+        grid = pd.concat([
+            worth.tax_grid(pool, float(panel.loc[last, "usdpln"]), sigma, np.random.default_rng(seed + 11),
+                           prices=TAX_GRID_PRICES, names=STRATEGIES, share=HEDGED_SHARE, n_paths=4 * args.n_paths,
+                           tax_law=law, start=last + 1).assign(coefficient=law[0])
+            for law in TAX_GRID_LAWS], ignore_index=True)  # the same paths under every coefficient
+        grid = grid[["coefficient", *grid.columns.drop("coefficient")]]
         _write(grid.round(3), out / "tax_grid.csv")
     pos = data.load_positions()
     s = kbook.settled(pos, panel)

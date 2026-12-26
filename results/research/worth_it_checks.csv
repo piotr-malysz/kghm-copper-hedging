@@ -174,3 +174,38 @@ volatility,turbulent: above it,S2,72,0.513,0.264,2.546,2.943,6.399,-0.174,3.536,
 volatility,turbulent: above it,S3,72,-0.197,0.486,3.714,4.564,8.931,0.043,5.803,12.384,True,weight 2.0
 volatility,turbulent: above it,S4,72,-0.62,0.514,1.323,3.029,5.439,0.205,3.581,7.119,True,weight 2.0
 volatility,turbulent: above it,S5,72,-0.199,0.236,0.421,1.822,3.444,0.109,2.218,4.44,True,weight 2.0
+all,all,S1,145,-1.65,0.49,4.401,6.532,4.881,0.253,2.236,8.608,True,tax coefficient 0.68
+all,all,S2,145,0.185,0.248,1.837,3.559,3.744,-0.052,2.425,5.182,True,tax coefficient 0.68
+all,all,S3,145,-1.257,0.483,2.679,4.717,3.461,0.266,1.621,5.881,True,tax coefficient 0.68
+all,all,S4,145,-1.377,0.503,1.489,3.064,1.687,0.449,0.177,3.542,True,tax coefficient 0.68
+all,all,S5,145,-0.092,0.255,0.802,2.172,2.08,0.043,1.388,2.704,True,tax coefficient 0.68
+trend,price fell over 12 months,S1,76,-0.708,0.526,3.764,6.534,5.826,0.108,2.971,10.18,True,tax coefficient 0.68
+trend,price fell over 12 months,S2,76,0.723,0.263,1.557,3.742,4.465,-0.193,3.049,6.411,True,tax coefficient 0.68
+trend,price fell over 12 months,S3,76,-0.677,0.5,2.449,4.714,4.037,0.144,1.8,7.211,True,tax coefficient 0.68
+trend,price fell over 12 months,S4,76,-1.057,0.5,1.145,3.042,1.986,0.347,0.675,3.873,True,tax coefficient 0.68
+trend,price fell over 12 months,S5,76,0.051,0.263,0.426,2.267,2.318,-0.022,1.65,3.057,True,tax coefficient 0.68
+trend,price rose over 12 months,S1,69,-2.689,0.449,5.074,6.529,3.84,0.412,0.503,7.746,True,tax coefficient 0.68
+trend,price rose over 12 months,S2,69,-0.408,0.232,2.132,3.358,2.95,0.121,1.242,3.654,True,tax coefficient 0.68
+trend,price rose over 12 months,S3,69,-1.895,0.464,2.922,4.721,2.826,0.401,0.558,5.376,True,tax coefficient 0.68
+trend,price rose over 12 months,S4,69,-1.73,0.507,1.852,3.088,1.358,0.56,-0.766,3.738,True,tax coefficient 0.68
+trend,price rose over 12 months,S5,69,-0.25,0.246,1.198,2.068,1.817,0.121,0.764,2.253,True,tax coefficient 0.68
+level,below its 36-month average,S1,60,0.015,0.617,5.756,6.529,6.544,-0.002,1.879,9.723,True,tax coefficient 0.68
+level,below its 36-month average,S2,60,1.256,0.4,2.682,3.833,5.089,-0.328,3.057,5.716,True,tax coefficient 0.68
+level,below its 36-month average,S3,60,-0.336,0.517,3.137,4.721,4.385,0.071,1.047,5.765,True,tax coefficient 0.68
+level,below its 36-month average,S4,60,-0.694,0.517,2.02,3.044,2.351,0.228,0.193,3.917,True,tax coefficient 0.68
+level,below its 36-month average,S5,60,0.475,0.433,1.645,2.351,2.826,-0.202,1.776,3.528,True,tax coefficient 0.68
+level,above its 36-month average,S1,85,-2.826,0.4,3.478,6.533,3.707,0.433,0.18,7.209,True,tax coefficient 0.68
+level,above its 36-month average,S2,85,-0.571,0.141,1.26,3.366,2.795,0.17,1.668,3.508,True,tax coefficient 0.68
+level,above its 36-month average,S3,85,-1.906,0.459,2.367,4.715,2.809,0.404,0.258,5.26,True,tax coefficient 0.68
+level,above its 36-month average,S4,85,-1.86,0.494,1.127,3.078,1.218,0.604,-1.162,3.498,True,tax coefficient 0.68
+level,above its 36-month average,S5,85,-0.493,0.129,0.227,2.046,1.553,0.241,0.901,1.885,True,tax coefficient 0.68
+volatility,calm: 12-month volatility below the research median,S1,73,-2.414,0.562,4.595,6.519,4.105,0.37,1.019,9.586,True,tax coefficient 0.68
+volatility,calm: 12-month volatility below the research median,S2,73,-0.139,0.233,1.061,4.015,3.876,0.035,2.816,4.845,True,tax coefficient 0.68
+volatility,calm: 12-month volatility below the research median,S3,73,-2.301,0.466,1.562,4.705,2.403,0.489,0.435,5.614,True,tax coefficient 0.68
+volatility,calm: 12-month volatility below the research median,S4,73,-2.124,0.493,1.526,3.06,0.936,0.694,-1.099,3.974,True,tax coefficient 0.68
+volatility,calm: 12-month volatility below the research median,S5,73,0.012,0.274,1.066,2.48,2.493,-0.005,1.785,3.303,True,tax coefficient 0.68
+volatility,turbulent: above it,S1,72,-0.876,0.417,4.206,6.544,5.668,0.134,1.306,10.526,True,tax coefficient 0.68
+volatility,turbulent: above it,S2,72,0.513,0.264,2.546,3.097,3.61,-0.166,1.189,6.509,True,tax coefficient 0.68
+volatility,turbulent: above it,S3,72,-0.197,0.5,3.714,4.73,4.533,0.042,1.589,8.019,True,tax coefficient 0.68
+volatility,turbulent: above it,S4,72,-0.62,0.514,1.323,3.068,2.448,0.202,0.614,4.078,True,tax coefficient 0.68
+volatility,turbulent: above it,S5,72,-0.199,0.236,0.421,1.86,1.661,0.107,0.603,2.672,True,tax coefficient 0.68
